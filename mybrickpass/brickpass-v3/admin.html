@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MyBrickPass Admin — City Metro</title>
+<style>
+  :root {
+    --cm-black: #14161A;
+    --cm-gray-bg: #F4F5F7;
+    --cm-line: #E1E4E9;
+    --cm-sub: #5B6472;
+    --cm-green: #1E8E5A;
+    --cm-red: #C0392B;
+    --cm-amber: #B8790A;
+    --cm-green-bg: #E9F6EF;
+    --cm-red-bg: #FBEAE8;
+    --cm-amber-bg: #FCF1E0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Helvetica, Arial, sans-serif; color: var(--cm-black); background: var(--cm-gray-bg); }
+  header { background: var(--cm-black); color: white; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; }
+  header .brand { display: flex; align-items: center; gap: 10px; }
+  header .brand img { width: 28px; height: 28px; border-radius: 6px; background: white; }
+  header .brand .name { font-size: 14px; font-weight: 700; line-height: 1.1; }
+  header .brand .name small { display: block; font-size: 9px; font-weight: 400; color: #9AA3AF; letter-spacing: 0.6px; }
+  header nav a { color: #C7CDD4; text-decoration: none; font-size: 13px; margin-left: 16px; cursor: pointer; }
+  header nav a.active, header nav a:hover { color: white; }
+  .nav-authed-only { display: none; }
+  body.signed-in .nav-authed-only { display: inline; }
+
+  .hamburger-btn { display: none; background: none; border: none; width: auto; padding: 4px; margin: 0; cursor: pointer; }
+  .hamburger-btn svg { width: 24px; height: 24px; display: block; }
+  #mobile-nav-panel { display: none; }
+
+  main { max-width: 780px; margin: 0 auto; padding: 26px 20px 60px; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  h1 { font-size: 19px; margin: 0 0 4px; }
+  p.sub { color: var(--cm-sub); font-size: 13px; margin: 0 0 20px; }
+
+  .panel { background: white; border: 1px solid var(--cm-line); border-radius: 10px; padding: 18px; margin-bottom: 16px; }
+  .panel h2 { font-size: 14px; margin: 0 0 12px; }
+
+  label { display: block; font-size: 12px; color: var(--cm-sub); margin: 10px 0 4px; }
+  label:first-child { margin-top: 0; }
+  input, select, textarea {
+    width: 100%; padding: 8px 9px; font-size: 13px;
+    border: 1px solid var(--cm-line); border-radius: 6px; font-family: inherit;
+  }
+  button {
+    background: var(--cm-black); color: white; border: none;
+    padding: 8px 14px; border-radius: 6px; font-size: 13px; font-weight: 600;
+    cursor: pointer; margin-top: 14px;
+  }
+  button:hover { background: #2A2E36; }
+  button.secondary { background: white; color: var(--cm-black); border: 1px solid var(--cm-line); }
+  button.secondary:hover { background: var(--cm-gray-bg); }
+  button.danger { background: white; color: var(--cm-red); border: 1px solid var(--cm-red); }
+  button.danger:hover { background: var(--cm-red-bg); }
+  button.small { padding: 5px 10px; font-size: 12px; margin-top: 0; }
+
+  .msg { font-size: 13px; padding: 8px 10px; border-radius: 6px; margin-top: 12px; }
+  .msg.error { background: var(--cm-red-bg); color: var(--cm-red); }
+  .msg.ok { background: var(--cm-green-bg); color: var(--cm-green); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; color: var(--cm-sub); font-weight: 600; font-size: 11px; padding: 6px 8px; border-bottom: 1px solid var(--cm-line); }
+  td { padding: 8px; border-bottom: 1px solid var(--cm-line); vertical-align: middle; font-family: monospace; }
+  td.nomono { font-family: Helvetica, Arial, sans-serif; }
+  tr:last-child td { border-bottom: none; }
+
+  .status-pill { font-size: 11px; padding: 3px 9px; border-radius: 999px; display: inline-block; font-family: Helvetica, Arial, sans-serif; }
+  .status-pill.in_service, .status-pill.active { background: var(--cm-green-bg); color: var(--cm-green); }
+  .status-pill.out_of_service, .status-pill.blocked, .status-pill.deactivated { background: var(--cm-red-bg); color: var(--cm-red); }
+  .status-pill.lost { background: var(--cm-amber-bg); color: var(--cm-amber); }
+  .status-pill.normal { background: var(--cm-gray-bg); color: var(--cm-black); }
+  .chip { display: inline-block; font-size: 11px; padding: 2px 8px; margin: 1px 3px 1px 0; border-radius: 999px; background: var(--cm-gray-bg); color: var(--cm-black); font-family: Helvetica, Arial, sans-serif; }
+  .key-box { font-family: monospace; font-size: 13px; background: #FFF8E6; border: 1px solid #F0D58C; border-radius: 6px; padding: 10px; margin-top: 12px; word-break: break-all; }
+  .id-row { display: flex; justify-content: space-between; align-items: center; font-family: monospace; font-size: 13px; padding: 6px 0; border-bottom: 1px solid var(--cm-line); }
+  .status-pill.free { background: var(--cm-green-bg); color: var(--cm-green); }
+  .status-pill.cat-senior { background: #5b2a86; color: #fff; }
+  .status-pill.cat-student { background: #f2b705; color: #1d1600; }
+  .status-pill.cat-life { background: #0f6e5a; color: #fff; }
+  .status-pill.app-pending, .status-pill.app-appointment { background: var(--cm-amber-bg); color: var(--cm-amber); }
+  .status-pill.app-approved { background: var(--cm-green-bg); color: var(--cm-green); }
+  .status-pill.app-denied, .status-pill.app-revoked { background: var(--cm-red-bg); color: var(--cm-red); }
+  .status-pill.override { background: var(--cm-amber-bg); color: var(--cm-amber); }
+
+  .row-inline { display: flex; gap: 10px; }
+  .row-inline > * { flex: 1; }
+  .fare-price-input { width: 90px; display: inline-block; }
+  .radio-row { display: flex; gap: 16px; margin-top: 10px; font-size: 13px; }
+  .radio-row label { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--cm-black); margin: 0; }
+  .radio-row input[type="radio"] { width: auto; }
+
+  @media (max-width: 640px) {
+    header nav.desktop-nav { display: none; }
+    .hamburger-btn { display: block; }
+    #mobile-nav-panel.open {
+      display: flex; flex-direction: column; gap: 2px;
+      position: absolute; top: 54px; left: 0; right: 0; background: var(--cm-black);
+      padding: 8px 16px 14px; z-index: 20;
+    }
+    #mobile-nav-panel a { padding: 10px 4px; color: white; text-decoration: none; font-size: 14px; border-bottom: 1px solid #2A2E36; }
+    #mobile-nav-panel a:last-child { border-bottom: none; }
+    main { padding: 20px 14px 50px; }
+    .panel { padding: 14px; }
+    .row-inline { flex-direction: column; gap: 0; }
+    table { display: block; overflow-x: auto; white-space: nowrap; }
+    .radio-row { flex-direction: column; gap: 8px; }
+  }
+</style>
+</head>
+<body>
+
+<header style="position: relative">
+  <div class="brand">
+    <img src="https://alerts.citymetro.xyz/logo.png" alt="City Metro" />
+    <div class="name">MyBrickPass Admin<small>CITY METRO — STAFF ONLY</small></div>
+  </div>
+  <nav class="desktop-nav" id="nav">
+    <a class="nav-authed-only" onclick="go('applications')">Applications <span id="app-count"></span></a>
+    <a class="nav-authed-only" onclick="go('cards')">Cards</a>
+    <a class="nav-authed-only" onclick="go('fares')">Fares</a>
+    <a class="nav-authed-only" onclick="go('ticket-types')">Ticket Types</a>
+    <a class="nav-authed-only" onclick="go('special-days')">Special Days</a>
+    <a class="nav-authed-only" onclick="go('validators')">Validators</a>
+    <a class="nav-authed-only" onclick="go('devices')">Devices</a>
+    <a class="nav-authed-only" onclick="signOut()">Sign Out</a>
+  </nav>
+  <button class="hamburger-btn" onclick="toggleMobileNav()" aria-label="Menu">
+    <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18" stroke-linecap="round"/></svg>
+  </button>
+  <div id="mobile-nav-panel">
+    <a class="nav-authed-only" onclick="toggleMobileNav(); go('applications')">Applications</a>
+    <a class="nav-authed-only" onclick="toggleMobileNav(); go('cards')">Cards</a>
+    <a class="nav-authed-only" onclick="toggleMobileNav(); go('fares')">Fares</a>
+    <a class="nav-authed-only" onclick="toggleMobileNav(); go('ticket-types')">Ticket Types</a>
+    <a class="nav-authed-only" onclick="toggleMobileNav(); go('special-days')">Special Days</a>
+    <a class="nav-authed-only" onclick="toggleMobileNav(); go('validators')">Validators</a>
+    <a class="nav-authed-only" onclick="toggleMobileNav(); go('devices')">Devices</a>
+    <a class="nav-authed-only" onclick="toggleMobileNav(); signOut()">Sign Out</a>
+  </div>
+</header>
+
+<main>
+
+  <!-- ---------------- SIGN IN ---------------- -->
+  <section id="view-signin" class="view active">
+    <h1>Admin Sign In</h1>
+    <p class="sub">Sign in with your City Metro Account. It needs admin access.</p>
+    <div class="panel">
+      <button onclick="signInWithSSO()">Sign in with City Metro SSO</button>
+      <p class="sub" style="margin-top:12px">Google and Yahoo sign-in are available on the City Metro sign-in page.</p>
+      <div id="signin-msg"></div>
+    </div>
+  </section>
+
+  <!-- ---------------- REDUCED-FARE APPLICATIONS ---------------- -->
+  <section id="view-applications" class="view">
+    <h1>Reduced Fare Applications</h1>
+    <p class="sub">Senior, Student K-12 and LIFE applications. Proof is checked in person at the appointment — approve only after you've seen it.</p>
+    <div class="panel">
+      <div class="row-inline">
+        <select id="app-filter" onchange="loadApplications()">
+          <option value="open">Needs action (received + appointment)</option>
+          <option value="pending">Received</option>
+          <option value="appointment">Appointment</option>
+          <option value="approved">Approved</option>
+          <option value="denied">Denied</option>
+          <option value="">All</option>
+        </select>
+        <button class="secondary" style="flex:0 0 auto; margin-top:0" onclick="loadApplications()">Refresh</button>
+      </div>
+      <table>
+        <thead><tr><th>Submitted</th><th>Program</th><th>Name</th><th>Card</th><th>Status</th><th></th></tr></thead>
+        <tbody id="app-rows"></tbody>
+      </table>
+    </div>
+    <div class="panel" id="app-detail" style="display:none">
+      <h2 id="app-detail-title">Application</h2>
+      <div id="app-detail-body"></div>
+      <label for="app-note">Note to applicant (shown in their account)</label>
+      <textarea id="app-note" rows="3" style="width:100%" placeholder="e.g. Appointment set for Dec 14 at 10 AM, City Metro HQ."></textarea>
+      <label for="app-expires">Reduced fare ends (optional — e.g. end of school year)</label>
+      <input id="app-expires" type="date" />
+      <div class="row-inline">
+        <button class="secondary" onclick="reviewApp('appointment')">Mark appointment scheduled</button>
+        <button onclick="reviewApp('approved')">Approve</button>
+        <button class="secondary" onclick="reviewApp('denied')">Deny</button>
+        <button class="secondary" id="app-revoke" onclick="reviewApp('revoked')">End reduced fare</button>
+      </div>
+      <div id="app-msg"></div>
+    </div>
+  </section>
+
+  <!-- ---------------- CARDS ---------------- -->
+  <section id="view-cards" class="view">
+    <h1>Cards</h1>
+    <p class="sub">Search, correct, or create BrickPass cards.</p>
+
+    <div class="panel">
+      <label for="card-search">Search by card number or email</label>
+      <div class="row-inline">
+        <input id="card-search" placeholder="BP3542942903 or name@example.com" />
+        <button style="flex:0 0 auto" onclick="searchCards()">Search</button>
+      </div>
+      <table style="margin-top:14px">
+        <thead><tr><th>Card</th><th>Owner</th><th>Balance</th><th>Status</th><th></th></tr></thead>
+        <tbody id="card-search-results"></tbody>
+      </table>
+    </div>
+
+    <div class="panel" id="card-detail" style="display:none">
+      <h2 id="card-detail-title">Card</h2>
+      <div class="row-inline">
+        <div><label for="edit-balance">Balance ($)</label><input id="edit-balance" type="number" step="0.01" /></div>
+        <div>
+          <label for="edit-status">Status</label>
+          <select id="edit-status">
+            <option value="active">Active</option>
+            <option value="deactivated">Deactivated</option>
+            <option value="blocked">Blocked</option>
+            <option value="lost">Lost</option>
+          </select>
+        </div>
+      </div>
+      <div class="row-inline">
+        <div>
+          <label for="edit-pass-type">Pass type</label>
+          <select id="edit-pass-type">
+            <option value="">None</option>
+            <option value="day">Day</option>
+            <option value="week">Weekly</option>
+          </select>
+        </div>
+        <div><label for="edit-pass-expires">Pass expires</label><input id="edit-pass-expires" type="date" /></div>
+      </div>
+      <div class="row-inline">
+        <div>
+          <label for="edit-fare-category">Fare category</label>
+          <select id="edit-fare-category">
+            <option value="standard">Standard</option>
+            <option value="senior">Senior</option>
+            <option value="student">Student K-12</option>
+            <option value="life">LIFE (Low Income)</option>
+          </select>
+        </div>
+        <div><label for="edit-fare-expires">Category ends (optional)</label><input id="edit-fare-expires" type="date" /></div>
+      </div>
+      <div id="card-category-note" class="sub"></div>
+      <label for="edit-assigned-email">Assigned email (pre-linked; auto-links when they sign in)</label>
+      <input id="edit-assigned-email" type="email" placeholder="name@example.com" />
+      <button onclick="saveCard()">Save Changes</button>
+      <div id="card-save-msg"></div>
+
+      <h2 style="margin-top:22px">NFC Tag IDs</h2>
+      <p class="sub" style="margin-bottom:8px">Tags whose ID resolves to this card. Needed when a reader reports a tag's UID instead of the BP number.</p>
+      <div id="card-identifiers"></div>
+      <div class="row-inline" style="margin-top:8px">
+        <input id="new-identifier" placeholder="04A3B2C1 or 04:A3:B2:C1 or MF04A3B2C1" />
+        <button class="secondary" style="flex:0 0 auto; margin-top:0" onclick="addIdentifier()">Link Tag</button>
+      </div>
+      <div id="identifier-msg"></div>
+
+      <h2 style="margin-top:22px">Recent Transactions</h2>
+      <table>
+        <thead><tr><th>When</th><th>Type</th><th>Amount</th><th>Balance After</th><th>Validator</th></tr></thead>
+        <tbody id="card-txns"></tbody>
+      </table>
+    </div>
+
+    <div class="panel">
+      <h2>Create a Card</h2>
+      <p class="sub" style="margin-bottom:12px">Leave the card number blank to generate one, or set it explicitly for a card that's already printed/encoded (format: BP + 10 digits).</p>
+      <label for="new-card-number">Card number (optional)</label>
+      <input id="new-card-number" placeholder="BP3542942903" />
+      <label for="new-card-email">Assign to email (optional)</label>
+      <input id="new-card-email" type="email" placeholder="name@example.com" />
+      <label for="new-card-balance">Starting balance ($)</label>
+      <input id="new-card-balance" type="number" step="0.01" value="0" />
+      <button class="secondary" onclick="createCard()">Create Card</button>
+      <div id="new-card-msg"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Bulk Actions — Applies to ALL Cards</h2>
+      <label for="bulk-amount">Credit every card ($, can be negative)</label>
+      <div class="row-inline">
+        <input id="bulk-amount" type="number" step="0.01" placeholder="5.00" />
+        <button style="flex:0 0 auto" onclick="bulkCredit()">Apply to All</button>
+      </div>
+      <label for="bulk-pass">Grant a pass to every card</label>
+      <div class="row-inline">
+        <select id="bulk-pass"><option value="day">Day Pass</option><option value="week">Weekly Pass</option></select>
+        <button style="flex:0 0 auto" onclick="bulkPass()">Apply to All</button>
+      </div>
+      <div id="bulk-msg"></div>
+    </div>
+  </section>
+
+  <!-- ---------------- FARES ---------------- -->
+  <section id="view-fares" class="view">
+    <h1>Fares</h1>
+    <p class="sub">Standard prices. For temporary pricing, use Special Days or a validator's fare mode instead.</p>
+    <div class="panel">
+      <table><thead><tr><th>Fare</th><th>Price</th><th></th></tr></thead><tbody id="fares-table"></tbody></table>
+    </div>
+  </section>
+
+  <!-- ---------------- TICKET TYPES ---------------- -->
+  <section id="view-ticket-types" class="view">
+    <h1>Ticket Types</h1>
+    <p class="sub">These appear on the customer-facing /tickets purchase page. One-Way and Round-Trip are standard; add your own below.</p>
+
+    <div class="panel">
+      <table><thead><tr><th>Ticket</th><th>Rides</th><th>Price</th><th>Shown</th><th></th></tr></thead><tbody id="ticket-types-table"></tbody></table>
+    </div>
+
+    <div class="panel">
+      <h2>Add a Custom Ticket Type</h2>
+      <label for="tt-id">ID (short slug, e.g. game_day_shuttle)</label>
+      <input id="tt-id" placeholder="game_day_shuttle" />
+      <label for="tt-label">Label (shown to customers)</label>
+      <input id="tt-label" placeholder="Game Day Shuttle" />
+      <div class="row-inline">
+        <div><label for="tt-price">Price ($)</label><input id="tt-price" type="number" step="0.01" /></div>
+        <div><label for="tt-rides">Rides included</label><input id="tt-rides" type="number" min="1" value="1" /></div>
+      </div>
+      <button onclick="createTicketType()">Save Ticket Type</button>
+      <div id="tt-msg"></div>
+    </div>
+  </section>
+
+  <!-- ---------------- SPECIAL DAYS ---------------- -->
+  <section id="view-special-days" class="view">
+    <h1>Special Days</h1>
+    <p class="sub">Set a date as a free-fare day, or override specific fare prices for that day only, system-wide.</p>
+    <div class="panel">
+      <h2>Add a Special Day</h2>
+      <label for="sd-date">Date</label>
+      <input id="sd-date" type="date" />
+      <label for="sd-label">Label</label>
+      <input id="sd-label" placeholder="e.g. Founders Day" />
+      <label for="sd-mode">Mode</label>
+      <select id="sd-mode" onchange="toggleOverrideFields()">
+        <option value="free">Free — all fares waived</option>
+        <option value="override">Override — custom prices</option>
+      </select>
+      <div id="sd-override-fields" style="display:none; margin-top:10px">
+        <div class="row-inline">
+          <div><label for="sd-price-one_way">One-Way ($)</label><input id="sd-price-one_way" type="number" step="0.01" /></div>
+          <div><label for="sd-price-day">Day Pass ($)</label><input id="sd-price-day" type="number" step="0.01" /></div>
+          <div><label for="sd-price-week">Weekly Pass ($)</label><input id="sd-price-week" type="number" step="0.01" /></div>
+        </div>
+      </div>
+      <button onclick="addSpecialDay()">Save Special Day</button>
+      <div id="sd-msg"></div>
+    </div>
+    <div class="panel">
+      <h2>Upcoming &amp; Past Special Days</h2>
+      <table><thead><tr><th>Date</th><th>Label</th><th>Mode</th><th></th></tr></thead><tbody id="special-days-table"></tbody></table>
+    </div>
+  </section>
+
+  <!-- ---------------- VALIDATORS ---------------- -->
+  <section id="view-devices" class="view">
+    <h1>Devices</h1>
+    <p class="sub">Every reader or terminal registers here. A device gets a key once, then reports which modules (NFC, barcode) it actually has — the API only accepts scans from modules a device has registered.</p>
+
+    <div class="panel">
+      <div id="devices-list"></div>
+      <div id="device-key-result"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Register a Device</h2>
+      <label for="dev-id">Device ID</label>
+      <input id="dev-id" placeholder="VAL100-01 or TOPUP-01" />
+      <div class="row-inline">
+        <div>
+          <label for="dev-kind">Kind</label>
+          <select id="dev-kind"><option value="validator">Validator (VAL100)</option><option value="topup">Top-up kiosk (NQuire)</option></select>
+        </div>
+        <div><label for="dev-label">Label (optional)</label><input id="dev-label" placeholder="Front desk" /></div>
+      </div>
+      <button onclick="registerDevice()">Register Device &amp; Get Key</button>
+      <div id="dev-msg"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Unrecognized Tags</h2>
+      <p class="sub" style="margin-bottom:10px">Tags or barcodes a device read that matched no card. Tap an unknown card on a registered device, then link it here.</p>
+      <div id="unknown-scans"></div>
+    </div>
+  </section>
+
+  <section id="view-validators" class="view">
+    <h1>Validators</h1>
+    <p class="sub">Set a validator to charge normally, waive fares, charge a custom price, or go out of service. Updates reach the device within about 30 seconds.</p>
+    <div class="panel" id="validators-list"></div>
+
+    <div class="panel">
+      <h2>Update a Validator</h2>
+      <label for="val-id">Validator ID</label>
+      <input id="val-id" placeholder="VAL100-01" />
+      <label for="val-label">Label (optional)</label>
+      <input id="val-label" placeholder="e.g. Front door, Bus 12" />
+      <label>Service status</label>
+      <div class="radio-row">
+        <label><input type="radio" name="val-status" value="in_service" checked /> In Service</label>
+        <label><input type="radio" name="val-status" value="out_of_service" /> Out of Service</label>
+      </div>
+      <label>Fare mode</label>
+      <div class="radio-row">
+        <label><input type="radio" name="val-mode" value="normal" checked onclick="toggleValOverride()" /> Normal</label>
+        <label><input type="radio" name="val-mode" value="free" onclick="toggleValOverride()" /> Free Rides</label>
+        <label><input type="radio" name="val-mode" value="override" onclick="toggleValOverride()" /> Custom Price</label>
+      </div>
+      <div id="val-override-field" style="display:none">
+        <label for="val-override-price">Custom one-way price ($)</label>
+        <input id="val-override-price" type="number" step="0.01" placeholder="2.00" />
+      </div>
+      <button onclick="updateValidator()">Save Validator</button>
+      <div id="val-msg"></div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  const API_BASE = "https://api.mybrickpass.citymetro.xyz";
+  const SSO_LOGIN_URL = "https://sso.citymetro.xyz";
+  // Google/Yahoo sign-in now happen inside Authentik; any old stored Google token is discarded.
+  localStorage.removeItem("cm_admin_token");
+  let session = { token: null };
+  let activeCardNumber = null;
+
+  function go(view) {
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    document.getElementById(`view-${view}`).classList.add("active");
+    if (view === "applications") loadApplications();
+    if (view === "fares") loadFares();
+    if (view === "ticket-types") loadTicketTypes();
+    if (view === "special-days") loadSpecialDays();
+    if (view === "validators") loadValidators();
+    if (view === "devices") { loadDevices(); loadUnknownScans(); }
+  }
+
+  // Sign-in goes through Authentik, handled by the Worker: /auth/login sends you to Authentik, and
+  // you come back with an HttpOnly session COOKIE — nothing to store in the page.
+  function signInWithSSO() {
+    window.location.href = `${API_BASE}/auth/login?return_to=${encodeURIComponent(window.location.pathname)}`;
+  }
+  function signOut() {
+    // Clears the cookie session and ends the Authentik session, then returns to the app.
+    localStorage.removeItem("cm_admin_token");
+    window.location.href = `${API_BASE}/auth/logout`;
+  }
+  function showSignedOut() {
+    localStorage.removeItem("cm_admin_token");
+    session.token = null;
+    document.body.classList.remove("signed-in");
+    document.getElementById("view-signin").classList.add("active");
+    document.querySelectorAll(".view:not(#view-signin)").forEach(v => v.classList.remove("active"));
+  }
+  function toggleMobileNav() {
+    document.getElementById("mobile-nav-panel").classList.toggle("open");
+  }
+  async function authedFetch(path, options = {}) {
+    try {
+      return await fetch(`${API_BASE}${path}`, {
+        ...options,
+        credentials: "include", // send the Authentik session cookie
+        headers: { "content-type": "application/json", ...(options.headers || {}), ...(session.token ? { authorization: `Bearer ${session.token}` } : {}) },
+      });
+    } catch (networkErr) {
+      throw new Error(`NETWORK_ERROR: could not reach ${API_BASE}${path}`);
+    }
+  }
+  async function tryEnterAdmin() {
+    let res;
+    try {
+      res = await authedFetch("/admin/fares");
+    } catch (e) {
+      document.getElementById("signin-msg").innerHTML =
+        `<div class="msg error">Couldn't reach the server at<br><code>${API_BASE}</code><br><br>Check the Worker URL and that it's deployed.</div>`;
+      return false;
+    }
+    if (res.status === 401) { showSignedOut(); return false; } // just not signed in — show the sign-in button, no error
+    if (res.status === 403) {
+      document.getElementById("signin-msg").innerHTML = `<div class="msg error">This account doesn't have admin access.</div>`;
+      showSignedOut(); return false;
+    }
+    if (!res.ok) { document.getElementById("signin-msg").innerHTML = `<div class="msg error">Sign-in failed (status ${res.status}) — try again.</div>`; return false; }
+    document.body.classList.add("signed-in");
+    document.getElementById("view-signin").classList.remove("active");
+    go("applications");
+    return true;
+  }
+
+  // ---- cards ----
+  async function searchCards() {
+    const q = document.getElementById("card-search").value.trim();
+    const res = await authedFetch(`/admin/cards${q ? `?q=${encodeURIComponent(q)}` : ""}`);
+    const cards = await res.json();
+    document.getElementById("card-search-results").innerHTML = cards.map(c => `
+      <tr>
+        <td>${c.card_number}</td>
+        <td class="nomono">${c.assigned_email || c.owner_email || (c.user_id ? "(linked, no email on file)" : "—")}</td>
+        <td class="nomono">$${(c.balance_cents / 100).toFixed(2)}</td>
+        <td class="nomono"><span class="status-pill ${c.status}">${c.status}</span> ${catPill(c.fare_category)}</td>
+        <td class="nomono"><button class="small secondary" onclick="loadCard('${c.card_number}')">Open</button></td>
+      </tr>
+    `).join("") || `<tr><td colspan="5" class="nomono sub">No cards found.</td></tr>`;
+  }
+
+  async function loadCard(cardNumber) {
+    const res = await authedFetch(`/admin/cards/${encodeURIComponent(cardNumber)}`);
+    const data = await res.json();
+    if (!res.ok) { alert(data.error); return; }
+    activeCardNumber = cardNumber;
+    document.getElementById("card-detail").style.display = "block";
+    document.getElementById("card-detail-title").textContent = `Card ${cardNumber}`;
+    document.getElementById("edit-balance").value = (data.card.balance_cents / 100).toFixed(2);
+    document.getElementById("edit-status").value = data.card.status;
+    document.getElementById("edit-pass-type").value = data.card.pass_type || "";
+    document.getElementById("edit-pass-expires").value = data.card.pass_expires_at
+      ? new Date(data.card.pass_expires_at * 1000).toISOString().slice(0, 10) : "";
+    document.getElementById("edit-fare-category").value = data.card.fare_category || "standard";
+    document.getElementById("edit-fare-expires").value = data.card.fare_category_expires_at
+      ? new Date(data.card.fare_category_expires_at * 1000).toISOString().slice(0, 10) : "";
+    document.getElementById("card-category-note").innerHTML =
+      (data.card.fare_category_effective === "life" ? `LIFE free rides left this month: <b>${data.card.life_free_rides_remaining}</b> of ${data.card.life_free_rides_per_month}. ` : "")
+      + ((data.applications || []).length ? `Applications: ${data.applications.map(a => `${catPill(a.program)} ${esc(a.status)}`).join(", ")}` : "");
+    document.getElementById("edit-assigned-email").value = data.card.assigned_email || (data.owner ? data.owner.email : "") || "";
+
+    renderIdentifiers(data.identifiers || []);
+    document.getElementById("identifier-msg").innerHTML = "";
+    document.getElementById("card-txns").innerHTML = data.transactions.map(t => `
+      <tr>
+        <td class="nomono">${new Date(t.created_at * 1000).toLocaleString()}</td>
+        <td class="nomono">${t.type}</td>
+        <td class="nomono">${t.amount_cents >= 0 ? "+" : ""}$${(t.amount_cents / 100).toFixed(2)}</td>
+        <td class="nomono">$${(t.balance_after_cents / 100).toFixed(2)}</td>
+        <td>${t.validator_id || "—"}</td>
+      </tr>
+    `).join("") || `<tr><td colspan="5" class="nomono sub">No transactions yet.</td></tr>`;
+    document.getElementById("card-detail").scrollIntoView({ behavior: "smooth" });
+  }
+
+  async function saveCard() {
+    const msgEl = document.getElementById("card-save-msg");
+    const passType = document.getElementById("edit-pass-type").value;
+    const passExpiresStr = document.getElementById("edit-pass-expires").value;
+    const body = {
+      balance_cents: Math.round(parseFloat(document.getElementById("edit-balance").value) * 100),
+      status: document.getElementById("edit-status").value,
+      pass_type: passType || null,
+      pass_expires_at: passType && passExpiresStr ? Math.floor(new Date(passExpiresStr).getTime() / 1000) : null,
+      assigned_email: document.getElementById("edit-assigned-email").value.trim() || null,
+      fare_category: document.getElementById("edit-fare-category").value,
+      fare_category_expires_at: document.getElementById("edit-fare-expires").value
+        ? Math.floor(new Date(document.getElementById("edit-fare-expires").value + "T23:59:59").getTime() / 1000) : null,
+    };
+    const res = await authedFetch(`/admin/cards/${encodeURIComponent(activeCardNumber)}`, { method: "PATCH", body: JSON.stringify(body) });
+    const data = await res.json();
+    msgEl.innerHTML = res.ok ? `<div class="msg ok">Saved.</div>` : `<div class="msg error">${data.error}</div>`;
+  }
+
+  async function createCard() {
+    const card_number = document.getElementById("new-card-number").value.trim() || undefined;
+    const email = document.getElementById("new-card-email").value.trim() || undefined;
+    const dollars = parseFloat(document.getElementById("new-card-balance").value) || 0;
+    const msgEl = document.getElementById("new-card-msg");
+    const res = await authedFetch("/admin/cards", {
+      method: "POST",
+      body: JSON.stringify({ card_number, email, initial_balance_cents: Math.round(dollars * 100) }),
+    });
+    const data = await res.json();
+    msgEl.innerHTML = res.ok
+      ? `<div class="msg ok">Card created: ${data.card_number}</div>`
+      : `<div class="msg error">${data.error}</div>`;
+    if (res.ok) { document.getElementById("new-card-number").value = ""; document.getElementById("new-card-email").value = ""; }
+  }
+
+  async function bulkCredit() {
+    const dollars = parseFloat(document.getElementById("bulk-amount").value);
+    const msgEl = document.getElementById("bulk-msg");
+    if (!dollars) { msgEl.innerHTML = `<div class="msg error">Enter a non-zero amount.</div>`; return; }
+    if (!confirm(`Apply $${dollars.toFixed(2)} to EVERY card in the system?`)) return;
+    const res = await authedFetch("/admin/cards/bulk-credit", { method: "POST", body: JSON.stringify({ amount_cents: Math.round(dollars * 100) }) });
+    msgEl.innerHTML = res.ok ? `<div class="msg ok">Applied to all cards.</div>` : `<div class="msg error">Something went wrong.</div>`;
+  }
+  async function bulkPass() {
+    const fareType = document.getElementById("bulk-pass").value;
+    const msgEl = document.getElementById("bulk-msg");
+    if (!confirm(`Grant a ${fareType === "week" ? "Weekly" : "Day"} Pass to EVERY card in the system?`)) return;
+    const res = await authedFetch("/admin/cards/bulk-pass", { method: "POST", body: JSON.stringify({ fare_type: fareType }) });
+    msgEl.innerHTML = res.ok ? `<div class="msg ok">Pass granted to all cards.</div>` : `<div class="msg error">Something went wrong.</div>`;
+  }
+
+  // ---- fares ----
+  async function loadFares() {
+    const res = await authedFetch("/admin/fares");
+    const fares = await res.json();
+    document.getElementById("fares-table").innerHTML = fares.map(f => `
+      <tr>
+        <td class="nomono">${f.label}</td>
+        <td class="nomono">$<input class="fare-price-input" id="fare-price-${f.fare_type}" type="number" step="0.01" value="${(f.price_cents / 100).toFixed(2)}" /></td>
+        <td class="nomono"><button class="small secondary" onclick="saveFare('${f.fare_type}')">Save</button></td>
+      </tr>
+    `).join("");
+  }
+  async function saveFare(fareType) {
+    const dollars = parseFloat(document.getElementById(`fare-price-${fareType}`).value);
+    await authedFetch(`/admin/fares/${fareType}`, { method: "PATCH", body: JSON.stringify({ price_cents: Math.round(dollars * 100) }) });
+    loadFares();
+  }
+
+  // ---- ticket types ----
+  async function loadTicketTypes() {
+    const res = await authedFetch("/admin/ticket-types");
+    const types = await res.json();
+    document.getElementById("ticket-types-table").innerHTML = types.map(t => `
+      <tr>
+        <td class="nomono">${t.label} <span class="sub" style="font-family:monospace">(${t.type_id})</span></td>
+        <td class="nomono">${t.rides_included}</td>
+        <td class="nomono">$<input class="fare-price-input" id="tt-price-${t.type_id}" type="number" step="0.01" value="${(t.price_cents / 100).toFixed(2)}" /></td>
+        <td class="nomono"><span class="status-pill ${t.active ? "active" : "blocked"}">${t.active ? "Shown" : "Hidden"}</span></td>
+        <td class="nomono">
+          <button class="small secondary" onclick="saveTicketTypePrice('${t.type_id}')">Save Price</button>
+          <button class="small secondary" onclick="toggleTicketTypeActive('${t.type_id}', ${t.active})">${t.active ? "Hide" : "Show"}</button>
+        </td>
+      </tr>
+    `).join("");
+  }
+  async function saveTicketTypePrice(typeId) {
+    const dollars = parseFloat(document.getElementById(`tt-price-${typeId}`).value);
+    await authedFetch(`/admin/ticket-types/${typeId}`, { method: "PATCH", body: JSON.stringify({ price_cents: Math.round(dollars * 100) }) });
+    loadTicketTypes();
+  }
+  async function toggleTicketTypeActive(typeId, currentlyActive) {
+    await authedFetch(`/admin/ticket-types/${typeId}`, { method: "PATCH", body: JSON.stringify({ active: currentlyActive ? 0 : 1 }) });
+    loadTicketTypes();
+  }
+  async function createTicketType() {
+    const type_id = document.getElementById("tt-id").value.trim();
+    const label = document.getElementById("tt-label").value.trim();
+    const dollars = parseFloat(document.getElementById("tt-price").value);
+    const rides = parseInt(document.getElementById("tt-rides").value, 10) || 1;
+    const msgEl = document.getElementById("tt-msg");
+    if (!type_id || !label || !dollars) { msgEl.innerHTML = `<div class="msg error">Fill in ID, label, and price.</div>`; return; }
+    const res = await authedFetch("/admin/ticket-types", {
+      method: "POST", body: JSON.stringify({ type_id, label, price_cents: Math.round(dollars * 100), rides_included: rides }),
+    });
+    const data = await res.json();
+    msgEl.innerHTML = res.ok ? `<div class="msg ok">Saved.</div>` : `<div class="msg error">${data.error}</div>`;
+    if (res.ok) { loadTicketTypes(); document.getElementById("tt-id").value = ""; document.getElementById("tt-label").value = ""; document.getElementById("tt-price").value = ""; }
+  }
+
+  // ---- special days ----
+  function toggleOverrideFields() {
+    document.getElementById("sd-override-fields").style.display = document.getElementById("sd-mode").value === "override" ? "block" : "none";
+  }
+  async function addSpecialDay() {
+    const date = document.getElementById("sd-date").value;
+    const mode = document.getElementById("sd-mode").value;
+    const label = document.getElementById("sd-label").value.trim();
+    const msgEl = document.getElementById("sd-msg");
+    if (!date) { msgEl.innerHTML = `<div class="msg error">Pick a date.</div>`; return; }
+    let overrides = [];
+    if (mode === "override") {
+      for (const fareType of ["one_way", "day", "week"]) {
+        const val = document.getElementById(`sd-price-${fareType}`).value;
+        if (val !== "") overrides.push({ fare_type: fareType, price_cents: Math.round(parseFloat(val) * 100) });
+      }
+    }
+    const res = await authedFetch("/admin/special-days", { method: "POST", body: JSON.stringify({ date, mode, label, overrides }) });
+    const data = await res.json();
+    msgEl.innerHTML = res.ok ? `<div class="msg ok">Saved.</div>` : `<div class="msg error">${data.error}</div>`;
+    if (res.ok) loadSpecialDays();
+  }
+  async function loadSpecialDays() {
+    const res = await authedFetch("/admin/special-days");
+    const data = await res.json();
+    document.getElementById("special-days-table").innerHTML = data.days.map(d => `
+      <tr>
+        <td class="nomono">${d.date}</td>
+        <td class="nomono">${d.label || "—"}</td>
+        <td class="nomono">${d.mode === "free" ? "Free" : "Override"}</td>
+        <td class="nomono"><button class="small danger" onclick="deleteSpecialDay('${d.date}')">Remove</button></td>
+      </tr>
+    `).join("") || `<tr><td colspan="4" class="nomono sub">None scheduled.</td></tr>`;
+  }
+  async function deleteSpecialDay(date) {
+    await authedFetch(`/admin/special-days/${date}`, { method: "DELETE" });
+    loadSpecialDays();
+  }
+
+  // ---- validators ----
+  function toggleValOverride() {
+    const mode = document.querySelector('input[name="val-mode"]:checked').value;
+    document.getElementById("val-override-field").style.display = mode === "override" ? "block" : "none";
+  }
+  // ---- devices ----
+  // Scanned/typed text can be hostile (anyone can hold up a QR code containing HTML),
+  // so everything interpolated into innerHTML below goes through esc().
+  function esc(v) {
+    return String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  async function loadDevices() {
+    const res = await authedFetch("/admin/devices");
+    const devices = await res.json();
+    document.getElementById("devices-list").innerHTML = devices.length
+      ? `<table><thead><tr><th>Device</th><th>Modules (reported)</th><th>Status</th><th>Last seen</th><th></th></tr></thead><tbody>${
+          devices.map(d => `
+            <tr>
+              <td class="nomono"><b>${esc(d.device_id)}</b><br><span class="sub">${esc(d.kind)}${d.label ? " — " + esc(d.label) : ""}${d.model ? "<br>" + esc(d.model) : ""}</span></td>
+              <td class="nomono">${d.modules.length ? d.modules.map(m => `<span class="chip">${esc(m)}</span>`).join("") : '<span class="sub">none yet — device hasn\'t registered</span>'}</td>
+              <td class="nomono"><span class="status-pill ${d.status === "active" ? "active" : "blocked"}">${esc(d.status)}</span></td>
+              <td class="nomono">${d.last_seen_at ? new Date(d.last_seen_at * 1000).toLocaleString() : "Never"}</td>
+              <td class="nomono">
+                <button class="small secondary" onclick="rotateDeviceKey('${esc(d.device_id)}')">New key</button>
+                <button class="small ${d.status === "active" ? "danger" : "secondary"}" onclick="setDeviceStatus('${esc(d.device_id)}', '${d.status === "active" ? "revoked" : "active"}')">${d.status === "active" ? "Revoke" : "Re-activate"}</button>
+              </td>
+            </tr>`).join("")
+        }</tbody></table>`
+      : `<p class="sub">No devices yet — register one below.</p>`;
+  }
+
+  function showDeviceKey(deviceId, apiKey) {
+    document.getElementById("device-key-result").innerHTML =
+      `<div class="key-box"><b>Key for ${esc(deviceId)} — copy it now, it won't be shown again:</b><br>${esc(apiKey)}</div>`;
+  }
+
+  async function registerDevice() {
+    const device_id = document.getElementById("dev-id").value.trim();
+    const kind = document.getElementById("dev-kind").value;
+    const label = document.getElementById("dev-label").value.trim();
+    const msgEl = document.getElementById("dev-msg");
+    msgEl.innerHTML = "";
+    const res = await authedFetch("/admin/devices", { method: "POST", body: JSON.stringify({ device_id, kind, label: label || undefined }) });
+    const data = await res.json();
+    if (!res.ok) { msgEl.innerHTML = `<div class="msg error">${esc(data.error)}</div>`; return; }
+    showDeviceKey(data.device_id, data.api_key);
+    document.getElementById("dev-id").value = ""; document.getElementById("dev-label").value = "";
+    loadDevices();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function rotateDeviceKey(deviceId) {
+    if (!confirm(`Issue a new key for ${deviceId}? The old key stops working immediately.`)) return;
+    const res = await authedFetch(`/admin/devices/${encodeURIComponent(deviceId)}/rotate-key`, { method: "POST" });
+    const data = await res.json();
+    if (res.ok) { showDeviceKey(data.device_id, data.api_key); window.scrollTo({ top: 0, behavior: "smooth" }); }
+  }
+
+  async function setDeviceStatus(deviceId, status) {
+    await authedFetch(`/admin/devices/${encodeURIComponent(deviceId)}`, { method: "PATCH", body: JSON.stringify({ status }) });
+    loadDevices();
+  }
+
+  async function loadUnknownScans() {
+    const res = await authedFetch("/admin/unknown-scans");
+    const rows = await res.json();
+    document.getElementById("unknown-scans").innerHTML = rows.length
+      ? `<table><thead><tr><th>Read</th><th>Seen</th><th>Link to card</th></tr></thead><tbody>${
+          rows.map((u, i) => `
+            <tr>
+              <td class="nomono">${esc(u.identifier)}<br><span class="sub">${esc(u.module || "")} · ${esc(u.device_id || "")}</span></td>
+              <td class="nomono">${esc(u.scan_count)}× · ${new Date(u.last_seen_at * 1000).toLocaleString()}</td>
+              <td class="nomono">
+                <input id="unk-card-${i}" placeholder="BP##########" style="width:130px; display:inline-block" />
+                <button class="small secondary" onclick="linkUnknown(${i}, '${esc(u.identifier)}')">Link</button>
+                <button class="small danger" onclick="dismissUnknown('${esc(u.identifier)}')">Dismiss</button>
+              </td>
+            </tr>`).join("")
+        }</tbody></table>`
+      : `<p class="sub">Nothing unrecognized right now.</p>`;
+  }
+
+  async function linkUnknown(index, identifier) {
+    const cardNumber = document.getElementById(`unk-card-${index}`).value.trim();
+    if (!cardNumber) return;
+    const res = await authedFetch(`/admin/cards/${encodeURIComponent(cardNumber)}/identifiers`, { method: "POST", body: JSON.stringify({ identifier }) });
+    const data = await res.json();
+    if (!res.ok) { alert(data.error); return; }
+    loadUnknownScans();
+  }
+
+  async function dismissUnknown(identifier) {
+    await authedFetch(`/admin/unknown-scans/${encodeURIComponent(identifier)}`, { method: "DELETE" });
+    loadUnknownScans();
+  }
+
+  // ---- NFC tag IDs on a card ----
+  function renderIdentifiers(identifiers) {
+    document.getElementById("card-identifiers").innerHTML = identifiers.length
+      ? identifiers.map(i => `<div class="id-row"><span>${esc(i.identifier)}</span><button class="small danger" onclick="removeIdentifier('${esc(i.identifier)}')">Remove</button></div>`).join("")
+      : `<p class="sub">No tags linked.</p>`;
+  }
+  async function addIdentifier() {
+    const identifier = document.getElementById("new-identifier").value.trim();
+    const msgEl = document.getElementById("identifier-msg");
+    if (!identifier) return;
+    const res = await authedFetch(`/admin/cards/${encodeURIComponent(activeCardNumber)}/identifiers`, { method: "POST", body: JSON.stringify({ identifier }) });
+    const data = await res.json();
+    msgEl.innerHTML = res.ok ? `<div class="msg ok">Linked ${esc(data.identifier)}.</div>` : `<div class="msg error">${esc(data.error)}</div>`;
+    if (res.ok) { document.getElementById("new-identifier").value = ""; loadCard(activeCardNumber); }
+  }
+  async function removeIdentifier(identifier) {
+    await authedFetch(`/admin/identifiers/${encodeURIComponent(identifier)}`, { method: "DELETE" });
+    loadCard(activeCardNumber);
+  }
+
+  async function loadValidators() {
+    const res = await authedFetch("/admin/validators");
+    const validators = await res.json();
+    document.getElementById("validators-list").innerHTML = validators.length
+      ? `<table><thead><tr><th>Validator</th><th>Status</th><th>Fare Mode</th><th>Last Seen</th></tr></thead><tbody>${
+          validators.map(v => `
+            <tr>
+              <td class="nomono">${v.validator_id}${v.label ? ` — ${v.label}` : ""}</td>
+              <td class="nomono"><span class="status-pill ${v.status}">${v.status === "in_service" ? "In Service" : "Out of Service"}</span></td>
+              <td class="nomono"><span class="status-pill ${v.fare_mode}">${
+                v.fare_mode === "override" ? `Custom: $${(v.override_price_cents / 100).toFixed(2)}` : (v.fare_mode === "free" ? "Free Rides" : "Normal")
+              }</span></td>
+              <td class="nomono">${v.last_seen_at ? new Date(v.last_seen_at * 1000).toLocaleString() : "Never"}</td>
+            </tr>`).join("")
+        }</tbody></table>`
+      : `<p class="sub">No validators have reported in yet.</p>`;
+  }
+  async function updateValidator() {
+    const validatorId = document.getElementById("val-id").value.trim();
+    const label = document.getElementById("val-label").value.trim();
+    const status = document.querySelector('input[name="val-status"]:checked').value;
+    const fare_mode = document.querySelector('input[name="val-mode"]:checked').value;
+    const overrideDollars = document.getElementById("val-override-price").value;
+    const msgEl = document.getElementById("val-msg");
+    if (!validatorId) { msgEl.innerHTML = `<div class="msg error">Enter a validator ID.</div>`; return; }
+    if (fare_mode === "override" && !overrideDollars) { msgEl.innerHTML = `<div class="msg error">Enter a custom price.</div>`; return; }
+    const res = await authedFetch(`/admin/validators/${encodeURIComponent(validatorId)}`, {
+      method: "PATCH",
+      body: JSON.stringify({ status, fare_mode, label: label || undefined, override_price_cents: fare_mode === "override" ? Math.round(parseFloat(overrideDollars) * 100) : undefined }),
+    });
+    msgEl.innerHTML = res.ok ? `<div class="msg ok">Saved.</div>` : `<div class="msg error">Something went wrong.</div>`;
+    if (res.ok) loadValidators();
+  }
+
+  // ---- reduced-fare applications ----
+  const CAT_LABEL = { standard: "Standard", senior: "SENIOR", student: "STUDENT K-12", life: "LIFE" };
+  function catPill(cat) {
+    if (!cat || cat === "standard") return "";
+    return `<span class="status-pill cat-${cat}">${CAT_LABEL[cat] || cat}</span>`;
+  }
+  let apps = [], activeApp = null;
+  async function loadApplications() {
+    const status = document.getElementById("app-filter").value;
+    const res = await authedFetch(`/admin/applications${status ? `?status=${status}` : ""}`);
+    apps = res.ok ? await res.json() : [];
+    if (status === "open") document.getElementById("app-count").textContent = apps.length ? `(${apps.length})` : "";
+    document.getElementById("app-rows").innerHTML = apps.map(a => `
+      <tr>
+        <td class="nomono">${new Date(a.created_at * 1000).toLocaleDateString()}</td>
+        <td class="nomono">${catPill(a.program)}</td>
+        <td class="nomono">${esc(a.full_name)}</td>
+        <td>${esc(a.card_number)}</td>
+        <td class="nomono"><span class="status-pill app-${esc(a.status)}">${esc(a.status)}</span></td>
+        <td class="nomono"><button class="small secondary" onclick="openApp('${esc(a.id)}')">Review</button></td>
+      </tr>`).join("") || `<tr><td colspan="6" class="nomono sub">${res.ok ? "Nothing here." : "Couldn't load applications — has migration 0006 been run?"}</td></tr>`;
+  }
+  function openApp(id) {
+    const a = apps.find(x => x.id === id); if (!a) return;
+    activeApp = a;
+    document.getElementById("app-detail").style.display = "block";
+    document.getElementById("app-detail-title").innerHTML = `${catPill(a.program)} ${esc(a.full_name)}`;
+    const row = (k, v) => v ? `<tr><td class="nomono sub">${k}</td><td class="nomono">${esc(v)}</td></tr>` : "";
+    document.getElementById("app-detail-body").innerHTML = `<table>
+      ${row("Status", a.status)}${row("Card", a.card_number)}${row("Card's current fare", a.card_fare_category || "standard")}
+      ${row("School", a.school_name)}
+      ${row("Address", [a.address_line1, a.address_line2, `${a.city}, ${a.state} ${a.postal_code}`].filter(Boolean).join(", "))}
+      ${row("Email", a.email)}${row("Phone", a.phone)}${row("Account email", a.account_email)}
+      ${row("Submitted", new Date(a.created_at * 1000).toLocaleString())}
+      ${row("Last reviewed", a.reviewed_at ? new Date(a.reviewed_at * 1000).toLocaleString() : "")}
+    </table>`;
+    document.getElementById("app-note").value = a.admin_note || "";
+    document.getElementById("app-expires").value = "";
+    document.getElementById("app-revoke").style.display = a.status === "approved" ? "" : "none";
+    document.getElementById("app-msg").innerHTML = "";
+    document.getElementById("app-detail").scrollIntoView({ behavior: "smooth" });
+  }
+  async function reviewApp(status) {
+    if (!activeApp) return;
+    if (status === "approved" && !confirm(`Approve ${activeApp.program} fares on ${activeApp.card_number}? Only approve after checking proof in person.`)) return;
+    if (status === "revoked" && !confirm(`End the reduced fare on ${activeApp.card_number}? It goes back to Standard.`)) return;
+    const exp = document.getElementById("app-expires").value;
+    const res = await authedFetch(`/admin/applications/${encodeURIComponent(activeApp.id)}`, {
+      method: "PATCH",
+      body: JSON.stringify({
+        status, admin_note: document.getElementById("app-note").value,
+        category_expires_at: exp ? Math.floor(new Date(exp + "T23:59:59").getTime() / 1000) : undefined,
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    document.getElementById("app-msg").innerHTML = res.ok ? `<div class="msg ok">Saved — ${esc(status)}.</div>` : `<div class="msg error">${esc(data.error || "Something went wrong")}</div>`;
+    if (res.ok) { await loadApplications(); const again = apps.find(x => x.id === activeApp.id); if (again) openApp(again.id); else activeApp.status = status; }
+  }
+
+  // ---- boot ----
+  (async function init() {
+    await tryEnterAdmin(); // Authentik cookie session
+  })();
+</script>
+
+</body>
+</html>

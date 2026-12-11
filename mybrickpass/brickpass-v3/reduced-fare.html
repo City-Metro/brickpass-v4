@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Reduced Fares | MyBrickPass | City Metro Transit</title>
+<meta name="description" content="Senior, Student K-12 and LIFE reduced fares on City Metro. Check eligibility and apply online.">
+<link rel="stylesheet" href="/assets/portal.css?v=20261210">
+<link rel="icon" href="/favicon.ico">
+</head><body>
+<div id="site-header"></div>
+<main>
+<section class="hero-img short"><div class="container">
+  <h1>Reduced fares</h1>
+  <p>Seniors, K-12 students and riders with low income pay less to ride City Metro. Apply online in a few minutes.</p>
+  <div class="btn-row"><a class="btn" href="/account#apply">Apply now</a><a class="btn ghost" href="#how">How it works</a></div>
+</div></section>
+
+<div class="container">
+<section class="sec">
+  <div class="sec-head"><h2>Programs</h2></div>
+  <div class="lines-grid">
+    <div class="line-card prog senior">
+      <span class="chip senior">SENIOR</span>
+      <h3 style="margin-top:14px">Senior</h3>
+      <p class="big" data-p="senior">$0.50 per ride</p>
+      <p>For riders age 65 and older.</p>
+      <p><b>Bring:</b> a government-issued photo ID showing your date of birth.</p>
+    </div>
+    <div class="line-card prog student">
+      <span class="chip student">STUDENT K-12</span>
+      <h3 style="margin-top:14px">Student K-12</h3>
+      <p class="big">Free</p>
+      <p>For students enrolled in kindergarten through 12th grade. A parent or guardian can apply for a student.</p>
+      <p><b>Bring:</b> a current student ID or report card.</p>
+    </div>
+    <div class="line-card prog life">
+      <span class="chip life">LIFE</span>
+      <h3 style="margin-top:14px">LIFE (Low Income)</h3>
+      <p class="big" data-p="life">25 free rides a month</p>
+      <p data-p="life-sub">Then $0.25 per ride for the rest of the month. Free rides reset on the 1st.</p>
+      <p><b>Bring:</b> proof of household income or enrollment in a public assistance program.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="how">
+  <div class="sec-head"><h2>How to apply</h2></div>
+  <ol class="steps">
+    <li><h3>Sign in and link a card</h3><p>The reduced fare is added to one BrickPass card, so link the card the rider will use.</p></li>
+    <li><h3>Fill out the application</h3><p>Name, address, email and phone number. For students, include the school name.</p></li>
+    <li><h3>Visit us in person</h3><p>City Metro contacts you to schedule an appointment. Bring your proof — we look at it there and don't keep a copy online.</p></li>
+    <li><h3>Ride for less</h3><p>Once approved, your card is marked with its program and the reduced fare applies at every tap.</p></li>
+  </ol>
+</section>
+
+<section class="sec">
+  <div class="sec-head"><h2>Good to know</h2></div>
+  <div class="faq measure">
+    <details><summary>Does my reduced fare work with passes and transfers?</summary><p>Yes. Free 2-hour transfers still apply, and an active day or week pass always covers your ride first.</p></details>
+    <details><summary>When does a LIFE ride count as free?</summary><p>Your first 25 taps that would normally cost a fare each month are free. Transfers within 2 hours don't use up a free ride.</p></details>
+    <details><summary>How will I know my application was approved?</summary><p>Your application status shows in My Account, and approved cards display a Senior, Student K-12 or LIFE ribbon everywhere your card appears — including Apple and Google Wallet.</p></details>
+    <details><summary>Can I upload my documents instead?</summary><p>Not at this time. To protect your privacy, proof is only reviewed in person at your appointment.</p></details>
+  </div>
+</section>
+
+<div class="cta-band"><h2>Start your application</h2><p>You'll need to sign in with your City Metro Account first.</p><div class="btn-row"><a class="btn" href="/account#apply">Apply now</a></div></div>
+</div>
+</main>
+<div id="site-footer"></div>
+<script src="/assets/portal.js?v=20261210"></script>
+<script>
+BP.api("/programs").then(r => {
+  if (!r.ok) return;
+  const p = Object.fromEntries(r.data.programs.map(x => [x.id, x]));
+  if (p.senior) document.querySelector('[data-p="senior"]').textContent = `${BP.money(p.senior.fare_cents)} per ride`;
+  if (p.life) {
+    document.querySelector('[data-p="life"]').textContent = `${p.life.free_rides_per_month} free rides a month`;
+    document.querySelector('[data-p="life-sub"]').textContent = `Then ${BP.money(p.life.fare_cents)} per ride for the rest of the month. Free rides reset on the 1st.`;
+  }
+});
+</script>
+</body></html>

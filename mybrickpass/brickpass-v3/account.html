@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>My Account | MyBrickPass | City Metro Transit</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/assets/portal.css?v=20261210">
+<link rel="icon" href="/favicon.ico">
+</head><body>
+<div id="site-header"></div>
+<main class="container">
+
+<!-- LOADING -->
+<section id="view-loading" class="loading" aria-live="polite">Checking your session…</section>
+
+<!-- SIGN IN -->
+<section id="view-signin" hidden>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">MyBrickPass</a> &nbsp;&gt;&nbsp; <strong>Sign in</strong></nav>
+  <h1 class="page-title">Sign in</h1>
+  <p class="page-sub" id="signin-sub">Manage your BrickPass cards, passes and reduced fares.</p>
+  <div class="split" style="margin-top:28px">
+    <section class="hub-panel blue-panel" aria-labelledby="sso-title">
+      <div class="hub-head"><h2 id="sso-title">City Metro Account</h2></div>
+      <div class="hub-body">
+        <p>One account for every City Metro service. On the sign-in page you can use your City Metro username, or continue with Google or Yahoo — the same account you used here before.</p>
+        <button class="btn-light" data-action="sso">Continue to City Metro sign-in</button>
+        <p style="font-size:.9rem">New to City Metro? You can create an account on the sign-in page.</p>
+      </div>
+    </section>
+    <div class="stack">
+      <form class="panel form" id="card-login-form" autocomplete="off">
+        <div><h2>Sign in with your card</h2><p style="margin:0;color:var(--muted)">Works once you've set a PIN on a linked card.</p></div>
+        <label class="lbl">Card number<input class="input mono" id="cl-number" placeholder="BP3542942903" maxlength="12" required></label>
+        <label class="lbl">PIN<input class="input" id="cl-pin" type="password" inputmode="numeric" placeholder="4–6 digits" maxlength="6" required></label>
+        <button class="btn ghost" type="submit">Sign in with card</button>
+        <div class="msg" id="cl-msg" role="alert"></div>
+      </form>
+      <div class="panel soft"><h2>Just checking a balance?</h2><p style="margin:0">No sign-in needed — <a href="/#balance" style="color:var(--tile-ink);font-weight:700">check a balance</a> with just your card number.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- DASHBOARD -->
+<section id="view-dashboard" hidden>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">MyBrickPass</a> &nbsp;&gt;&nbsp; <strong>My Account</strong></nav>
+  <div class="sec-head" style="margin-top:12px;align-items:center">
+    <div><h1 class="page-title" id="hello">My Account</h1><p class="page-sub" id="hello-sub"></p></div>
+    <button class="btn ghost sm" data-action="signout">Sign out</button>
+  </div>
+  <div class="tabs-line" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="cards">My Cards</button>
+    <button role="tab" aria-selected="false" data-tab="reduced">Reduced Fares</button>
+    <button role="tab" aria-selected="false" data-tab="link">Link a Card</button>
+  </div>
+
+  <div data-panel="cards">
+    <div id="card-grid" class="card-grid"></div>
+  </div>
+
+  <div data-panel="reduced" hidden>
+    <div class="split">
+      <div class="stack" id="app-list"></div>
+      <aside class="panel soft">
+        <h2>Ride for less</h2>
+        <p>Seniors pay <b data-p="senior">$0.50</b>, K-12 students ride <b>free</b>, and LIFE riders get <b data-p="life">25 free rides</b> a month.</p>
+        <button class="btn block" data-action="apply">Start an application</button>
+        <p style="margin:14px 0 0;font-size:.95rem"><a href="/reduced-fare" style="color:var(--tile-ink);font-weight:700">Eligibility and proof needed</a></p>
+      </aside>
+    </div>
+  </div>
+
+  <div data-panel="link" hidden>
+    <form class="panel form measure" id="link-form" autocomplete="off">
+      <div><h2>Link a card</h2><p style="margin:0;color:var(--muted)">Enter the number on the back of your BrickPass card.</p></div>
+      <label class="lbl">Card number<input class="input mono" id="link-number" placeholder="BP3542942903" maxlength="12" required></label>
+      <label class="lbl">Set a PIN <small>Optional. Lets you sign in with this card number.</small><input class="input" id="link-pin" type="password" inputmode="numeric" pattern="\d{4,6}" maxlength="6" placeholder="4–6 digits"></label>
+      <button class="btn" type="submit">Link card</button>
+      <div class="msg" id="link-msg" role="alert"></div>
+    </form>
+  </div>
+</section>
+
+<!-- CARD DETAIL -->
+<section id="view-card" hidden>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">MyBrickPass</a> &nbsp;&gt;&nbsp; <a href="#">My Account</a> &nbsp;&gt;&nbsp; <strong id="cd-crumb">Card</strong></nav>
+  <div class="split" style="margin-top:24px">
+    <div class="stack">
+      <div id="cd-face"></div>
+      <div class="panel">
+        <h2>Card details</h2>
+        <dl class="kv" id="cd-kv"></dl>
+      </div>
+      <div class="panel">
+        <h2>Add to your phone</h2>
+        <p>Your wallet pass shows your balance and fare type and updates when you ride.</p>
+        <div class="wallet-row">
+          <button class="wallet-btn" data-action="wallet-apple"><svg viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="3" stroke="white" stroke-width="1.6"/><path d="M2 9h20" stroke="white" stroke-width="1.6"/></svg>Add to Apple Wallet</button>
+          <button class="wallet-btn google" data-action="wallet-google"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3" fill="#4285F4"/><path d="M2 9h20v3H2z" fill="#EA4335"/><path d="M2 12h20v3H2z" fill="#FBBC05"/><path d="M2 15h20v4a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#34A853"/></svg>Add to Google Wallet</button>
+        </div>
+        <div class="msg" id="wallet-msg" role="alert" style="margin-top:12px"></div>
+      </div>
+      <div class="panel">
+        <h2>Manage card</h2>
+        <p>Lost it? Deactivate it right away so no one can use your balance.</p>
+        <div class="btn-row" id="cd-manage"></div>
+      </div>
+    </div>
+    <div class="stack">
+      <form class="panel form" id="add-value-form">
+        <div><h2>Add value</h2><p style="margin:0;color:var(--muted)" id="av-hint">Stored value pays your fare each time you tap.</p></div>
+        <div class="amounts" id="amounts">
+          <button type="button" data-amt="500">$5</button><button type="button" data-amt="1000">$10</button><button type="button" data-amt="2000" aria-pressed="true">$20</button><button type="button" data-amt="4000">$40</button>
+        </div>
+        <label class="lbl">Or enter an amount<input class="input" id="av-amount" type="number" min="1" max="200" step="0.01" placeholder="20.00"></label>
+        <button class="btn" type="submit" id="av-btn">Add $20.00</button>
+        <div class="msg" id="av-msg" role="alert"></div>
+      </form>
+      <div class="panel">
+        <h2>Buy a pass</h2>
+        <p>Unlimited rides. A pass covers every tap before stored value is used.</p>
+        <div class="choice-grid" id="pass-options"></div>
+        <div class="msg" id="pass-msg" role="alert" style="margin-top:12px"></div>
+      </div>
+      <div class="panel">
+        <h2>Recent activity</h2>
+        <div class="table-wrap"><table class="data"><thead><tr><th>Date</th><th>Activity</th><th class="num">Amount</th><th class="num">Balance</th></tr></thead><tbody id="cd-txns"><tr><td colspan="4">Loading…</td></tr></tbody></table></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- APPLY -->
+<section id="view-apply" hidden>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">MyBrickPass</a> &nbsp;&gt;&nbsp; <a href="#">My Account</a> &nbsp;&gt;&nbsp; <strong>Reduced fare application</strong></nav>
+  <h1 class="page-title">Reduced fare application</h1>
+  <p class="page-sub">Takes about 3 minutes. You'll show your proof in person at an appointment — nothing is uploaded.</p>
+  <div id="apply-nocard" class="empty" style="margin-top:28px" hidden>
+    <p style="margin:0 0 14px">Link the card the rider will use before applying.</p>
+    <button class="btn" data-action="goto-link">Link a card</button>
+  </div>
+  <form class="form" id="apply-form" style="margin-top:28px" novalidate>
+    <section class="panel form">
+      <h2>1. Choose a program</h2>
+      <div class="choice-grid">
+        <label class="choice"><input type="radio" name="program" value="senior"><span class="box"><span class="chip senior">SENIOR</span><b>Senior</b><span>Age 65+ · <span data-p="senior">$0.50</span> per ride</span></span></label>
+        <label class="choice"><input type="radio" name="program" value="student"><span class="box"><span class="chip student">STUDENT K-12</span><b>Student K-12</b><span>Kindergarten–12th grade · Free</span></span></label>
+        <label class="choice"><input type="radio" name="program" value="life"><span class="box"><span class="chip life">LIFE</span><b>LIFE (Low Income)</b><span><span data-p="life">25 free rides</span> a month, then <span data-p="life-fare">$0.25</span></span></span></label>
+      </div>
+      <p id="proof-note" style="margin:0;color:var(--muted)"></p>
+    </section>
+    <section class="panel form">
+      <h2>2. Choose the card</h2>
+      <label class="lbl">BrickPass card<select class="select" id="ap-card" required></select></label>
+    </section>
+    <section class="panel form">
+      <h2>3. Rider information</h2>
+      <label class="lbl">Full legal name<input class="input" id="ap-name" autocomplete="name" maxlength="120" required></label>
+      <label class="lbl" id="school-wrap" hidden>School name<input class="input" id="ap-school" maxlength="160" placeholder="e.g. Lego City Elementary"></label>
+      <label class="lbl">Street address<input class="input" id="ap-addr1" autocomplete="address-line1" maxlength="200" required></label>
+      <label class="lbl">Apartment, suite, etc. <small>Optional</small><input class="input" id="ap-addr2" autocomplete="address-line2" maxlength="200"></label>
+      <div class="form-row">
+        <label class="lbl">City<input class="input" id="ap-city" autocomplete="address-level2" maxlength="100" required></label>
+        <label class="lbl">State<input class="input" id="ap-state" autocomplete="address-level1" maxlength="40" required></label>
+        <label class="lbl">ZIP code<input class="input" id="ap-zip" autocomplete="postal-code" inputmode="numeric" maxlength="10" required></label>
+      </div>
+      <div class="form-row">
+        <label class="lbl">Email<input class="input" id="ap-email" type="email" autocomplete="email" maxlength="200" required></label>
+        <label class="lbl">Phone<input class="input" id="ap-phone" type="tel" autocomplete="tel" maxlength="30" required></label>
+      </div>
+    </section>
+    <section class="panel form">
+      <h2>4. Confirm</h2>
+      <label class="check"><input type="checkbox" id="ap-attest"><span>The information above is true, and I'll bring proof of eligibility to an in-person appointment. I understand City Metro will contact me by email or phone to schedule it.</span></label>
+      <div class="msg" id="ap-msg" role="alert"></div>
+      <div class="btn-row"><button class="btn" type="submit" id="ap-submit">Submit application</button><a class="btn ghost" href="#">Cancel</a></div>
+    </section>
+  </form>
+</section>
+
+<!-- APPLIED -->
+<section id="view-applied" hidden>
+  <div class="cta-band" style="text-align:left">
+    <h2 style="font-size:2rem">Application received</h2>
+    <p id="applied-sub">We'll contact you to schedule your appointment.</p>
+  </div>
+  <h2 class="h2">What happens next</h2>
+  <ol class="steps">
+    <li><h3>We reach out</h3><p>City Metro contacts you by email or phone, usually within a few business days.</p></li>
+    <li><h3>Your appointment</h3><p id="applied-proof">Bring your proof of eligibility. We review it in person.</p></li>
+    <li><h3>Card updated</h3><p>Once approved, your card shows its program and the reduced fare applies automatically.</p></li>
+  </ol>
+  <div class="btn-row" style="margin-top:32px"><a class="btn" href="#reduced">Back to My Account</a></div>
+</section>
+
+<dialog id="confirm-dlg"><form method="dialog" class="dlg">
+  <h2 id="dlg-title">Are you sure?</h2><p id="dlg-body"></p>
+  <div class="btn-row"><button class="btn" value="ok" id="dlg-ok">Confirm</button><button class="btn ghost" value="cancel">Cancel</button></div>
+</form></dialog>
+
+</main>
+<div id="site-footer"></div>
+<script src="/assets/portal.js?v=20261210"></script>
+<script src="/assets/account.js?v=20261210"></script>
+</body></html>

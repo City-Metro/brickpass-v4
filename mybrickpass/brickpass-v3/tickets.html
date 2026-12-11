@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Buy a Ticket | MyBrickPass | City Metro Transit</title>
+<meta name="description" content="Buy a one-way or round-trip City Metro digital ticket. No card needed — scan the QR code at the validator.">
+<link rel="stylesheet" href="/assets/portal.css?v=20261210">
+<link rel="icon" href="/favicon.ico">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  .qr-box{background:#fff;border-radius:18px;padding:18px;display:inline-block}
+  .qr-box img,.qr-box canvas{display:block}
+  .ticket-code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.12em;font-weight:700;font-size:1.2rem;margin:14px 0 0}
+</style>
+</head><body>
+<div id="site-header"></div>
+<main class="container">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">MyBrickPass</a> &nbsp;&gt;&nbsp; <strong>Buy a Ticket</strong></nav>
+  <h1 class="page-title">Buy a ticket</h1>
+  <p class="page-sub">No card needed. Scan the QR code at any validator. Riding often? <a href="/account" style="color:var(--tile-ink);font-weight:700">A BrickPass card</a> gets you free transfers and passes.</p>
+
+  <div class="split" style="margin-top:28px">
+    <section class="panel form" aria-labelledby="pick-title">
+      <h2 id="pick-title">Choose a ticket</h2>
+      <div class="choice-grid" id="ticket-options" role="radiogroup"><p style="margin:0;color:var(--muted)">Loading ticket types…</p></div>
+      <button class="btn" id="buy-btn" disabled>Select a ticket</button>
+      <div class="msg" id="buy-msg" role="alert"></div>
+    </section>
+
+    <section class="panel" id="ticket-result" hidden aria-live="polite">
+      <span class="chip ok">Ticket ready</span>
+      <h2 style="margin-top:12px">Your ticket</h2>
+      <p>Show this QR code to the validator. Screenshot it or add it to your wallet so you have it offline.</p>
+      <div class="qr-box" id="ticket-qr"></div>
+      <p class="ticket-code" id="ticket-code-label"></p>
+      <div class="wallet-row" style="margin-top:18px">
+        <button class="wallet-btn" id="apple-btn"><svg viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="3" stroke="white" stroke-width="1.6"/><path d="M2 9h20" stroke="white" stroke-width="1.6"/></svg>Add to Apple Wallet</button>
+        <button class="wallet-btn google" id="google-btn"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3" fill="#4285F4"/><path d="M2 9h20v3H2z" fill="#EA4335"/><path d="M2 12h20v3H2z" fill="#FBBC05"/><path d="M2 15h20v4a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#34A853"/></svg>Add to Google Wallet</button>
+      </div>
+      <div class="msg" id="wallet-msg" role="alert" style="margin-top:12px"></div>
+    </section>
+
+    <aside class="panel soft" id="ticket-help">
+      <h2>Good to know</h2>
+      <p>A round-trip ticket works for two rides. Each scan at a validator uses one ride.</p>
+      <p style="margin:0">Eligible for a reduced fare? Reduced fares are loaded onto a BrickPass card — <a href="/reduced-fare" style="color:var(--tile-ink);font-weight:700">see programs</a>.</p>
+    </aside>
+  </div>
+</main>
+<div id="site-footer"></div>
+<script src="/assets/portal.js?v=20261210"></script>
+<script>
+(function () {
+  const { API_BASE, esc, money } = window.BP;
+  const $ = (id) => document.getElementById(id);
+  let selectedType = null, ticketTypes = [], purchasedCode = null;
+  const say = (id, text, ok) => { $(id).className = `msg ${ok ? "ok" : "error"}`; $(id).textContent = text || ""; };
+
+  async function walletPass() {
+    const res = await fetch(`${API_BASE}/wallet/ticket/${encodeURIComponent(purchasedCode)}`);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || "Wallet passes aren't set up yet.");
+    return data;
+  }
+  $("google-btn").addEventListener("click", async () => {
+    try { window.open((await walletPass()).google_save_url, "_blank", "noopener"); } catch (e) { say("wallet-msg", e.message); }
+  });
+  $("apple-btn").addEventListener("click", async () => {
+    try {
+      const d = await walletPass();
+      const bytes = Uint8Array.from(atob(d.apple_pass_base64), c => c.charCodeAt(0));
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([bytes], { type: "application/vnd.apple.pkpass" }));
+      a.download = `${purchasedCode}.pkpass`; a.click();
+    } catch (e) { say("wallet-msg", e.message); }
+  });
+
+  async function loadTicketTypes() {
+    try {
+      const res = await fetch(`${API_BASE}/ticket-types`);
+      ticketTypes = await res.json();
+      $("ticket-options").innerHTML = ticketTypes.map(t => `
+        <label class="choice"><input type="radio" name="ticket" value="${esc(t.type_id)}">
+          <span class="box"><b>${esc(t.label)}</b><span>${t.rides_included} ride${t.rides_included > 1 ? "s" : ""} · ${money(t.price_cents)}</span></span></label>`).join("")
+        || `<p style="margin:0;color:var(--muted)">No tickets are on sale right now.</p>`;
+      document.querySelectorAll('input[name="ticket"]').forEach(r => r.addEventListener("change", () => {
+        selectedType = r.value;
+        const t = ticketTypes.find(x => x.type_id === selectedType);
+        $("buy-btn").disabled = false;
+        $("buy-btn").textContent = `Buy — ${money(t.price_cents)}`;
+      }));
+    } catch (e) {
+      $("ticket-options").innerHTML = `<div class="msg error">Couldn't load ticket types — try refreshing.</div>`;
+    }
+  }
+
+  $("buy-btn").addEventListener("click", async () => {
+    say("buy-msg", "");
+    $("buy-btn").disabled = true;
+    try {
+      // TODO: collect real payment before calling this — currently free/stubbed.
+      const res = await fetch(`${API_BASE}/tickets/purchase`, {
+        method: "POST", headers: { "content-type": "application/json" }, credentials: "include",
+        body: JSON.stringify({ ticket_type: selectedType }),
+      });
+      const data = await res.json();
+      if (!res.ok) { say("buy-msg", data.error || "Couldn't buy the ticket."); return; }
+      purchasedCode = data.code;
+      $("ticket-help").hidden = true;
+      $("ticket-result").hidden = false;
+      $("ticket-code-label").textContent = data.code;
+      $("ticket-qr").innerHTML = "";
+      new QRCode($("ticket-qr"), { text: data.code, width: 200, height: 200 });
+      $("ticket-result").scrollIntoView({ behavior: "smooth" });
+    } catch (e) {
+      say("buy-msg", "Something went wrong — try again.");
+    } finally { $("buy-btn").disabled = false; }
+  });
+
+  loadTicketTypes();
+})();
+</script>
+</body></html>

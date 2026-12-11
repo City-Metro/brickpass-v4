@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>MyBrickPass | City Metro Transit</title>
+<meta name="description" content="MyBrickPass is City Metro's fare payment system. Load value, buy passes, check your balance and apply for reduced fares.">
+<link rel="stylesheet" href="/assets/portal.css?v=20261210">
+<link rel="icon" href="/favicon.ico">
+</head><body>
+<div id="site-header"></div>
+<main>
+<section class="hero-img"><div class="container">
+  <div class="welcome-back" id="welcome-back" hidden><span id="welcome-name">Welcome back</span><a class="btn-light" href="/account" style="min-height:38px;border-radius:999px">My Account</a></div>
+  <h1>Tap, ride, go.</h1>
+  <p>MyBrickPass is how you pay for City Metro rail and bus. Load value, add a pass, and manage every card in one place.</p>
+  <div class="btn-row"><a class="btn" href="/account">Sign in to MyBrickPass</a><a class="btn ghost" href="/tickets">Buy a ticket</a></div>
+</div></section>
+
+<div class="container hub-wrap">
+<div class="hub">
+  <section class="hub-panel blue-panel" id="balance" aria-labelledby="bal-title">
+    <div class="hub-head"><h2 id="bal-title">Check a Balance</h2></div>
+    <form class="hub-body" id="balance-form" autocomplete="off">
+      <p>No account needed. Enter the number printed on the back of your card.</p>
+      <label class="bfield"><span>Card</span><input id="bal-number" name="card" placeholder="BP3542942903" inputmode="text" maxlength="12" required></label>
+      <button class="btn-light" type="submit">Check Balance</button>
+      <div id="bal-result" aria-live="polite"></div>
+    </form>
+  </section>
+  <section class="hub-panel" id="fares" aria-labelledby="fares-title">
+    <div class="hub-head line-head"><h2 id="fares-title">Today's Fares</h2></div>
+    <div class="hub-body"><div id="fare-banner"></div><div class="fare-rows" id="fare-rows"><p class="sec-lead" style="margin:0">Loading fares…</p></div>
+      <p style="margin:14px 0 0;color:var(--muted)">Transfers are free for 2 hours after a paid fare. <a href="https://citymetro.xyz/fares" style="color:var(--tile-ink);font-weight:700">Full fare info</a></p></div>
+  </section>
+</div>
+
+<div class="quick">
+  <a href="/account"><span class="line-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg></span>Manage my cards</a>
+  <a href="/account#add-value"><span class="line-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg></span>Add value</a>
+  <a href="/tickets"><span class="line-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v4a2 2 0 0 1 0 4v4a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-4a2 2 0 0 1 0-4zm-9 7.5h-2v-2h2v2zm0-4.5h-2v-2h2v2zm0-4.5h-2v-2h2v2z"/></svg></span>Digital tickets</a>
+  <a href="/reduced-fare"><span class="line-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 11c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 3-1.34 3-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5C15 14.17 10.33 13 8 13zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg></span>Reduced fares</a>
+</div>
+
+<section class="sec">
+  <div class="sec-head"><h2>How MyBrickPass works</h2></div>
+  <ol class="steps">
+    <li><h3>Get a card</h3><p>Pick up a BrickPass card from City Metro, or ride with a digital ticket from your phone.</p></li>
+    <li><h3>Link and load</h3><p>Link the card to your City Metro Account, then add stored value or a day or week pass.</p></li>
+    <li><h3>Tap to ride</h3><p>Tap at any validator. Transfers within 2 hours are on us, and your balance updates right away.</p></li>
+  </ol>
+</section>
+
+<section class="sec">
+  <div class="sec-head"><h2>Reduced fares</h2><a href="/reduced-fare">Eligibility &amp; how to apply &rarr;</a></div>
+  <p class="sec-lead">Seniors, K-12 students and riders with low income can ride for less. Apply online, then confirm at a short in-person appointment.</p>
+  <div class="lines-grid" id="programs">
+    <div class="line-card prog senior"><span class="chip senior">SENIOR</span><h3 style="margin-top:14px">Senior</h3><p class="big">$0.50</p><p>Every one-way ride for riders 65 and older.</p></div>
+    <div class="line-card prog student"><span class="chip student">STUDENT K-12</span><h3 style="margin-top:14px">Student K-12</h3><p class="big">Free</p><p>Unlimited free rides for students in kindergarten through 12th grade.</p></div>
+    <div class="line-card prog life"><span class="chip life">LIFE</span><h3 style="margin-top:14px">LIFE (Low Income)</h3><p class="big">25 free rides</p><p>Every month, then just $0.25 per ride.</p></div>
+  </div>
+</section>
+
+<section class="sec"><div class="promos">
+  <div class="promo"><h2>Keep your card in your wallet</h2><p>Add any linked card to Apple Wallet or Google Wallet. Your balance stays in sync every time you ride or reload.</p><a class="btn" href="/account">Open My Account</a></div>
+  <div class="promo"><h2>No card? No problem.</h2><p>Buy a one-way or round-trip digital ticket in seconds and scan the QR code at the validator.</p><a class="btn" href="/tickets">Buy a ticket</a></div>
+</div></section>
+
+<section class="sec">
+  <div class="sec-head"><h2>Questions</h2></div>
+  <div class="faq measure">
+    <details><summary>How do I sign in?</summary><p>Use your City Metro Account. On the City Metro sign-in page you can continue with Google or Yahoo, so the account you used before still works. You can also sign in with a linked card number and PIN.</p></details>
+    <details><summary>What if I lose my card?</summary><p>Sign in and deactivate it right away so nobody else can ride on your balance. Contact customer service at 213-CM-HELP to move your balance to a new card.</p></details>
+    <details><summary>How long do transfers last?</summary><p>Two hours from your last paid fare, on any City Metro rail or bus line.</p></details>
+    <details><summary>How do I get a reduced fare?</summary><p>Sign in, link your card and fill out the reduced fare application. City Metro will contact you to set up an appointment where you show your proof in person.</p></details>
+  </div>
+</section>
+
+<div class="cta-band"><h2>Ready to ride?</h2><p>Sign in to load value, buy a pass, or apply for a reduced fare.</p><div class="btn-row"><a class="btn" href="/account">Sign in</a></div></div>
+</div>
+</main>
+<div id="site-footer"></div>
+<script src="/assets/portal.js?v=20261210"></script>
+<script>
+(function () {
+  const { api, me, money, fareText, esc, CATEGORY } = window.BP;
+
+  me().then(r => {
+    if (!r.ok) return;
+    document.getElementById("welcome-name").textContent = `Welcome back, ${r.data.user.first_name || "rider"}`;
+    document.getElementById("welcome-back").hidden = false;
+  });
+
+  document.getElementById("balance-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const out = document.getElementById("bal-result");
+    const num = document.getElementById("bal-number").value.trim().toUpperCase();
+    if (!/^BP\d{10}$/.test(num)) { out.innerHTML = `<div class="result-bubble">Card numbers start with BP followed by 10 digits.</div>`; return; }
+    out.innerHTML = `<div class="result-bubble">Checking…</div>`;
+    const r = await api(`/cards/lookup?card_number=${encodeURIComponent(num)}`);
+    if (!r.ok) { out.innerHTML = `<div class="result-bubble">${esc(r.data.error || "Card not found")}</div>`; return; }
+    const c = r.data.card, cat = c.fare_category || "standard";
+    const pass = c.pass_type && c.pass_expires_at * 1000 > Date.now() ? `<div>${c.pass_type === "week" ? "Weekly" : "Day"} pass active</div>` : "";
+    out.innerHTML = `<div class="result-bubble"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class="amt">${money(c.balance_cents)}</span><span class="chip ${cat}">${CATEGORY[cat].ribbon}</span></div>${pass}${c.status !== "active" ? `<div><span class="chip bad">${esc(c.status)}</span></div>` : ""}</div>`;
+  });
+
+  api("/fares").then(r => {
+    const rows = document.getElementById("fare-rows");
+    const list = r.ok && r.data.fares ? r.data.fares : [
+      { label: "One-Way Fare", price_cents: 125, price_cents_today: 125 }, { label: "Day Pass", price_cents: 500, price_cents_today: 500 }, { label: "Weekly Pass", price_cents: 1800, price_cents_today: 1800 }];
+    if (r.ok && r.data.special_day) {
+      const s = r.data.special_day;
+      document.getElementById("fare-banner").innerHTML = `<div class="notice ${s.mode === "free" ? "ok" : "warn"}">${esc(s.label || (s.mode === "free" ? "Free fare day — ride free today" : "Special pricing today"))}</div>`;
+    }
+    rows.innerHTML = list.map(f => `<div class="fare-row"><span>${esc(f.label)}</span><b>${f.price_cents_today !== f.price_cents ? `<s>${money(f.price_cents)}</s>` : ""}${fareText(f.price_cents_today)}</b></div>`).join("");
+    if (r.ok && r.data.programs) {
+      const p = Object.fromEntries(r.data.programs.map(x => [x.id, x]));
+      const cards = document.querySelectorAll("#programs .big");
+      if (p.senior) cards[0].textContent = money(p.senior.fare_cents);
+      if (p.life) { cards[2].textContent = `${p.life.free_rides_per_month} free rides`; cards[2].nextElementSibling.textContent = `Every month, then just ${money(p.life.fare_cents)} per ride.`; }
+    }
+  });
+})();
+</script>
+</body></html>
