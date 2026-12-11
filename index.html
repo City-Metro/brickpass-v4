@@ -2,18 +2,18 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>MyBrickPass | City Metro Transit</title>
-<meta name="description" content="MyBrickPass is City Metro's fare payment system. Load value, buy passes, check your balance and apply for reduced fares.">
+<title>myBrickPass | City Metro Transit</title>
+<meta name="description" content="myBrickPass is City Metro's fare payment system. Load value, buy passes, check your balance and apply for reduced fares.">
 <link rel="stylesheet" href="/assets/portal.css?v=20261210">
 <link rel="icon" href="/favicon.ico">
 </head><body>
 <div id="site-header"></div>
 <main>
 <section class="hero-img"><div class="container">
-  <div class="welcome-back" id="welcome-back" hidden><span id="welcome-name">Welcome back</span><a class="btn-light" href="/account" style="min-height:38px;border-radius:999px">My Account</a></div>
+  <p class="welcome-back" id="welcome-back" hidden></p>
   <h1>Tap, ride, go.</h1>
-  <p>MyBrickPass is how you pay for City Metro rail and bus. Load value, add a pass, and manage every card in one place.</p>
-  <div class="btn-row"><a class="btn" href="/account">Sign in to MyBrickPass</a><a class="btn ghost" href="/tickets">Buy a ticket</a></div>
+  <p>myBrickPass is how you pay for City Metro rail and bus. Load value, add a pass, and manage every card in one place.</p>
+  <div class="btn-row hero-ctas"><a class="btn" href="/account" data-signed-out>Sign in to myBrickPass</a><a class="btn signed-in-only" href="/account">My Account</a><a class="btn ghost" href="/tickets">Buy a ticket</a></div>
 </div></section>
 
 <div class="container hub-wrap">
@@ -42,7 +42,7 @@
 </div>
 
 <section class="sec">
-  <div class="sec-head"><h2>How MyBrickPass works</h2></div>
+  <div class="sec-head"><h2>How myBrickPass works</h2></div>
   <ol class="steps">
     <li><h3>Get a card</h3><p>Pick up a BrickPass card from City Metro, or ride with a digital ticket from your phone.</p></li>
     <li><h3>Link and load</h3><p>Link the card to your City Metro Account, then add stored value or a day or week pass.</p></li>
@@ -75,7 +75,7 @@
   </div>
 </section>
 
-<div class="cta-band"><h2>Ready to ride?</h2><p>Sign in to load value, buy a pass, or apply for a reduced fare.</p><div class="btn-row"><a class="btn" href="/account">Sign in</a></div></div>
+<div class="cta-band" data-signed-out><h2>Ready to ride?</h2><p>Sign in to load value, buy a pass, or apply for a reduced fare.</p><div class="btn-row"><a class="btn" href="/account">Sign in</a></div></div>
 </div>
 </main>
 <div id="site-footer"></div>
@@ -86,8 +86,11 @@
 
   me().then(r => {
     if (!r.ok) return;
-    document.getElementById("welcome-name").textContent = `Welcome back, ${r.data.user.first_name || "rider"}`;
-    document.getElementById("welcome-back").hidden = false;
+    const first = String(r.data.user.first_name || "").trim().split(/\s+/)[0];
+    const w = document.getElementById("welcome-back");
+    w.textContent = first ? `Welcome back, ${first}` : "Welcome back";
+    w.hidden = false;
+
   });
 
   document.getElementById("balance-form").addEventListener("submit", async (e) => {
