@@ -1,4 +1,4 @@
-/* MyBrickPass — shares citymetro.xyz's design language (tokens, header, hero, tiles, footer). */
+/* myBrickPass — shares citymetro.xyz's design language (tokens, header, hero, tiles, footer). */
 :root{--bg:#fff;--text:#0b1220;--muted:#5b6475;--line:#e5e8ee;--card:#f5f7fb;--blue:#134590;--blue-hover:#0e3573;--btn-text:#fff;--tile:#c5d4ea;--tile-ink:#134590;
 --ok:#1e7a4c;--ok-bg:#e6f4ec;--bad:#b42318;--bad-bg:#fdecea;--warn:#8a5a00;--warn-bg:#fdf3dc;
 --senior:#5b2a86;--senior-ink:#fff;--student:#f2b705;--student-ink:#1d1600;--life:#0f6e5a;--life-ink:#fff;--std:#134590;--std-ink:#fff}
@@ -64,7 +64,7 @@ main{min-height:60vh}
 .hero-img.short{min-height:min(52vh,400px)}
 .hero-img.short .container{padding-bottom:64px}
 .hero-img.short h1{font-size:clamp(2.4rem,6.5vw,4rem);max-width:none}
-.welcome-back{display:inline-flex;align-items:center;gap:10px;background:rgba(255,255,255,.14);border-radius:999px;padding:6px 8px 6px 16px;margin-bottom:20px;font-weight:700}
+.welcome-back{display:inline-block;background:rgba(255,255,255,.16);border-radius:999px;padding:6px 16px;margin:0 0 18px!important;font-weight:700;font-size:1rem!important;color:#fff!important;max-width:100%}
 
 /* hub panels (like Plan a Trip / Service Status) */
 .hub-wrap{position:relative;z-index:2;margin-top:-40px}
@@ -265,3 +265,70 @@ dialog p{margin:0;color:var(--muted)}
 .legal a{color:var(--muted)}
 .cta-band+.end-space{height:0}
 table.data{min-width:520px}
+
+/* ---------- phones ---------- */
+@media (max-width:640px){
+.container{padding:0 18px}
+.header-inner{height:64px}
+.nav{inset:65px 0 0 0}
+.brand img{height:36px}
+.brand b{font-size:1.05rem;padding-left:10px}
+.hero-img,.hero-img.short{min-height:0}
+.hero-img .container{padding-top:48px;padding-bottom:72px}
+.hero-img.short .container{padding-bottom:48px}
+.hero-img h1{font-size:2.6rem;margin-bottom:12px}
+.hero-img.short h1{font-size:2.2rem}
+.hero-img p{font-size:1.05rem;margin-bottom:22px;line-height:1.5}
+.hero-img::before{background:linear-gradient(180deg,rgba(6,18,45,.55),rgba(6,18,45,.85))}
+.btn-row{gap:10px}
+.hero-img .btn-row .btn,.cta-band .btn-row .btn{flex:1 1 100%}
+.btn{padding:12px 22px}
+.hub-wrap{margin-top:-32px}
+.hub-head{padding:18px 20px}
+.hub-head h2{font-size:1.35rem}
+.hub-body{padding:18px 20px 20px}
+.quick{grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.quick a{flex-direction:column;align-items:flex-start;gap:10px;padding:14px;font-size:.95rem}
+.sec{padding:44px 0 4px}
+.line-card,.promo{padding:24px;border-radius:22px}
+.lines-grid{gap:14px;margin-top:20px}
+.cta-band{margin:44px 0;padding:32px 22px;border-radius:22px}
+.page-title{font-size:2rem}
+.panel{padding:20px;border-radius:20px}
+.sec-head{flex-direction:column;align-items:flex-start}
+.tabs-line{margin:20px -18px 20px;padding:0 18px}
+.card-grid{grid-template-columns:1fr;gap:28px}
+.bp-card{padding:18px 20px;border-radius:18px}
+.form-row{grid-template-columns:1fr}
+.choice-grid{grid-template-columns:1fr}
+.amounts button{flex:1 1 calc(25% - 10px);min-width:0}
+.steps li::before{font-size:2.1rem}
+.footer-cols{grid-template-columns:1fr 1fr;gap:24px}
+.footer-cols>div:last-child{grid-column:1/-1}
+.site-footer{margin-top:44px}
+}
+@media (max-width:860px){
+/* card page on phones: card, then add value and passes first */
+#view-card .split{display:flex;flex-direction:column;gap:20px}
+#view-card .split>.stack{display:contents}
+#view-card .split>.stack:first-child>:nth-child(1){order:1}
+#view-card .split>.stack:last-child>:nth-child(1){order:2}
+#view-card .split>.stack:last-child>:nth-child(2){order:3}
+#view-card .split>.stack:first-child>:nth-child(2){order:4}
+#view-card .split>.stack:last-child>:nth-child(3){order:5}
+#view-card .split>.stack:first-child>:nth-child(3){order:6}
+#view-card .split>.stack:first-child>:nth-child(4){order:7}
+}
+
+/* sign-in prompts disappear once someone is signed in */
+.signed-in [data-signed-out]{display:none!important}
+@media (max-width:860px){
+#view-card .split>.stack>*{min-width:0;max-width:100%}
+.table-wrap{max-width:100%}
+}
+@media (max-width:640px){
+.tabs-line button{padding:10px 12px;font-size:.95rem}
+.tabs-line{gap:0}
+input,select,textarea{font-size:16px}
+}
+.signed-in-only{display:none!important}.signed-in .signed-in-only{display:inline-flex!important}
