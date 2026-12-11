@@ -1,4 +1,4 @@
-/* MyBrickPass — My Account. Routes live in the URL hash:
+/* myBrickPass — My Account. Routes live in the URL hash:
  *   #  / #cards     dashboard (cards)       #reduced   reduced fares tab     #link   link a card
  *   #card/BP…       one card                #apply[/BP…] application          #add-value  first card's add value
  */
@@ -66,7 +66,7 @@
   // ---------- dashboard ----------
   function showDashboard(tab) {
     const u = state.user;
-    $("hello").textContent = `Hello, ${u.first_name || "rider"}`;
+    $("hello").textContent = `Hello, ${String(u.first_name || "").trim().split(/\s+/)[0] || "rider"}`;
     const total = state.cards.reduce((s, c) => s + (c.balance_cents || 0), 0);
     $("hello-sub").textContent = state.cards.length
       ? `${state.cards.length} card${state.cards.length > 1 ? "s" : ""} · ${money(total)} total stored value${u.email ? ` · ${u.email}` : ""}`
