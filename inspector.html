@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>MyBrickPass Inspector — City Metro</title>
+<title>myBrickPass Inspector — City Metro</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
 <style>
   :root {
@@ -65,6 +65,15 @@
   .status-pill.cat-senior { background: #5b2a86; color: #fff; }
   .status-pill.cat-student { background: #f2b705; color: #1d1600; }
   .status-pill.cat-life { background: #0f6e5a; color: #fff; }
+  @media (max-width: 640px) {
+    header { padding: 12px 16px; }
+    main { padding: 18px 14px 48px; }
+    .panel { padding: 14px; }
+    input, select { font-size: 16px; padding: 12px; }
+    button { min-height: 48px; }
+    .result-row { gap: 12px; align-items: center; }
+    .txn-item { gap: 10px; }
+  }
 </style>
 </head>
 <body>
