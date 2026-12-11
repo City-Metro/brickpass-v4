@@ -1,4 +1,4 @@
-/* MyBrickPass shared script: config, header + footer (same pattern as citymetro.xyz/site.js), API + display helpers. */
+/* myBrickPass shared script: config, header + footer (same pattern as citymetro.xyz/site.js), API + display helpers. */
 (function () {
   const API_BASE = "https://api.mybrickpass.citymetro.xyz";
 
@@ -50,7 +50,7 @@
         headers: { "content-type": "application/json", ...(options.headers || {}), ...(t ? { authorization: `Bearer ${t}` } : {}) },
       });
     } catch (e) {
-      return { ok: false, status: 0, data: { error: "We couldn't reach MyBrickPass. Check your connection and try again." } };
+      return { ok: false, status: 0, data: { error: "We couldn't reach myBrickPass. Check your connection and try again." } };
     }
     const data = await res.json().catch(() => ({}));
     return { ok: res.ok, status: res.status, data };
@@ -92,9 +92,9 @@
     const path = location.pathname.replace(/\.html$/, "").replace(/\/$/, "") || "/";
     const links = NAV.map(n => `<li><a class="nav-link${path === n.href ? " active" : ""}" href="${n.href}">${n.label}</a></li>`).join("");
     slot.innerHTML = `<header class="site-header"><div class="container header-inner">
-      <a class="brand" href="/" aria-label="MyBrickPass home"><img src="/logo.png" alt="City Metro"><b>MyBrickPass</b></a>
+      <a class="brand" href="/" aria-label="myBrickPass home"><img src="/logo.png" alt="City Metro"><b>myBrickPass</b></a>
       <button class="menu-btn" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
-      <nav class="nav" aria-label="Main"><ul class="nav-list">${links}</ul><a class="btn sm" id="nav-account" href="/account">Sign in</a></nav>
+      <nav class="nav" aria-label="Main"><ul class="nav-list">${links}</ul><a class="btn sm" id="nav-account" href="/account">${document.documentElement.classList.contains("signed-in") ? "My Account" : "Sign in"}</a></nav>
     </div></header>`;
     const btn = slot.querySelector(".menu-btn"), nav = slot.querySelector(".nav"), header = slot.querySelector(".site-header");
     btn.addEventListener("click", () => {
@@ -105,7 +105,12 @@
     });
     nav.addEventListener("click", (e) => { if (e.target.closest("a")) { nav.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); document.documentElement.style.overflow = ""; } });
     window.addEventListener("resize", () => { if (innerWidth > 900 && nav.classList.contains("open")) btn.click(); });
-    me().then(r => { if (r.ok) { const a = document.getElementById("nav-account"); a.textContent = "My Account"; } });
+    const mark = (on) => {
+      document.documentElement.classList.toggle("signed-in", on);
+      const a = document.getElementById("nav-account"); if (a) a.textContent = on ? "My Account" : "Sign in";
+      try { on ? localStorage.setItem("bp_signed_in", "1") : localStorage.removeItem("bp_signed_in"); } catch (e) {}
+    };
+    me().then(r => mark(r.ok));
   }
 
   function renderFooter() {
@@ -114,16 +119,17 @@
     const social = SOCIAL.map(s => `<a href="${s.href}" rel="noopener${s.rel || ""}" aria-label="${s.label}"><svg viewBox="0 0 24 24" aria-hidden="true">${s.icon}</svg></a>`).join("");
     slot.innerHTML = `<footer class="site-footer"><div class="container">
       <div class="footer-cols">
-        <div><h4>MyBrickPass</h4><ul><li><a href="/account">My Account</a></li><li><a href="/tickets">Buy Tickets</a></li><li><a href="/reduced-fare">Reduced Fares</a></li><li><a href="/#balance">Check a Balance</a></li></ul></div>
+        <div><h4>myBrickPass</h4><ul><li><a href="/account">My Account</a></li><li><a href="/tickets">Buy Tickets</a></li><li><a href="/reduced-fare">Reduced Fares</a></li><li><a href="/#balance">Check a Balance</a></li></ul></div>
         <div><h4>Riding</h4><ul><li><a href="https://citymetro.xyz/fares">Fares</a></li><li><a href="https://trip-planner.citymetro.xyz">Trip Planner</a></li><li><a href="https://map.citymetro.xyz">System Map</a></li><li><a href="https://alerts.citymetro.xyz">Service Alerts</a></li></ul></div>
         <div><h4>Help</h4><ul><li><a href="https://support.citymetro.xyz">Support</a></li><li><a href="https://citymetro.xyz/contact">Contact Us</a></li><li><a href="https://auth.citymetro.xyz">City Metro Account</a></li><li><a href="https://police.citymetro.xyz/customercodeofconduct.pdf">Code of Conduct</a></li></ul></div>
         <div><h4>City Metro Transit</h4><p style="margin:0;color:var(--muted)">Customer service 213-CM-HELP, 8 AM–5 PM daily, or hello@citymetro.xyz.</p><div class="social">${social}</div></div>
       </div>
-      <div class="legal"><span>© ${new Date().getFullYear()} City Metro Transit. MyBrickPass is City Metro's fare payment system.</span><span><a href="https://citymetro.xyz/privacy">Privacy</a> &nbsp; <a href="https://citymetro.xyz/terms">Terms</a></span></div>
+      <div class="legal"><span>© ${new Date().getFullYear()} City Metro Transit. myBrickPass is City Metro's fare payment system.</span><span><a href="https://citymetro.xyz/privacy">Privacy</a> &nbsp; <a href="https://citymetro.xyz/terms">Terms</a></span></div>
     </div></footer>`;
   }
 
   window.BP = { API_BASE, api, me, signIn, signOut, esc, money, fareText, when, day, cardFace, category, passText, CATEGORY, APP_STATUS };
+  try { if (localStorage.getItem("bp_signed_in")) document.documentElement.classList.add("signed-in"); } catch (e) {}
   renderHeader();
   renderFooter();
 })();
